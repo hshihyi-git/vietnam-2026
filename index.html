@@ -224,7 +224,8 @@
         <a href="#flights" class="px-2.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-coffee hover:bg-ocean/25 transition-colors whitespace-nowrap">航班</a>
         <a href="#itinerary" class="px-2.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-coffee hover:bg-dragonfruit/25 transition-colors whitespace-nowrap">每日行程</a>
         <a href="#spa" class="px-2.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-coffee hover:bg-mango/35 transition-colors whitespace-nowrap">SPA 推薦</a>
-        <a href="#checklists" class="px-2.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-coffee hover:bg-coconut/25 transition-colors whitespace-nowrap">住宿與清單</a>
+        <a href="#souvenirs" class="px-2.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-coffee hover:bg-dragonfruit/25 transition-colors whitespace-nowrap">伴手禮</a>
+        <a href="#checklists" class="px-2.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-coffee hover:bg-coconut/25 transition-colors whitespace-nowrap">住宿</a>
       </div>
 
       <!-- 動態效果切換小按鈕 (無障礙輔助) -->
@@ -577,6 +578,15 @@
         <h2 class="font-display font-black text-2xl text-coffee">SPA 推薦口袋名單</h2>
       </div>
       <div id="spaListContainer"></div>
+    </section>
+
+    <!-- 3.8. 必買伴手禮推薦區塊 -->
+    <section id="souvenirs" class="scroll-mt-16 space-y-4">
+      <div>
+        <span class="text-xs font-bold tracking-wider text-dragonfruit uppercase">SOUVENIR &amp; GIFT GUIDE</span>
+        <h2 class="font-display font-black text-2xl text-coffee">越南必買伴手禮推薦</h2>
+      </div>
+      <div id="souvenirsContainer"></div>
     </section>
 
     <!-- 4. 住宿資訊與可打勾清單區 -->
@@ -949,6 +959,114 @@
         if (savedSpotAddrs) customSpotAddresses = JSON.parse(savedSpotAddrs);
       } catch (e) {}
 
+      // 伴手禮推薦資料庫
+      const SOUVENIRS_DATA = {
+        summary: '精選胡志明市在地設計選物、限定城市杯、精品單一產區巧克力與超涮嘴南洋零嘴，部分店家可直接一鍵複製地址或開啟地圖導航！',
+        shops: [
+          {
+            no: '01',
+            name: 'Star Kitchen Souvenir Gift Shop - Old Saigon Store',
+            tag: '日系精緻伴手禮名店',
+            tagColor: 'bg-mango/50',
+            icon: 'bag',
+            hours: '09:00–21:00',
+            branches: [
+              {
+                label: '旗艦店地址',
+                address: '28 Đặng Thị Nhu, Bến Thành, Hồ Chí Minh 700000越南'
+              },
+              {
+                label: '分店地址（高島屋 B2）',
+                address: 'Saigon Centre, B2 Floor Takashimaya Vietnam, 65-67 Lê Lợi, Sài Gòn, Hồ Chí Minh 700000越南'
+              }
+            ],
+            picks: [
+              { badge: '👑 推薦 No.1', text: '法國麵包脆餅（Banh Mi Rusk）' },
+              { badge: '🥈 推薦 No.2', text: '蝦味春捲脆餅' },
+              { badge: '🥉 推薦 No.3', text: '南叔叔腰果（Uncle Nam Cashew Nuts）、西貢香蕉餅乾（Saigon Banana Cookies）' },
+              { badge: '☕ 人氣加選', text: '大叻掛耳咖啡（Da Lat Drip Coffee）' }
+            ]
+          },
+          {
+            no: '02',
+            name: 'Starbucks 越南限定系列',
+            tag: '收藏控必收',
+            tagColor: 'bg-coconut/35',
+            icon: 'coffee',
+            picks: [
+              { badge: '✨ 必買推薦', text: 'Icon 城市杯、巴拿山 YAH 城市杯、越南小杯組、奧黛小熊、斗笠小熊' }
+            ]
+          },
+          {
+            no: '03',
+            name: '咖啡公寓 The E.Y.E Saigon',
+            tag: '在地文創選物',
+            tagColor: 'bg-ocean/30',
+            icon: 'apartment',
+            mapQuery: 'The Cafe Apartment 42 Nguyen Hue Ho Chi Minh',
+            picks: [
+              { badge: '✨ 必買推薦', text: '設計帆布包、編織包、彩色網袋' }
+            ]
+          }
+        ],
+        productGroups: [
+          {
+            no: '04',
+            category: '咖啡類',
+            badgeColor: 'bg-mango/45',
+            icon: 'coffee',
+            items: [
+              {
+                name: 'MR. VIET 越南先生咖啡',
+                desc: '台灣買不到的特色咖啡，喝起來屬於中深焙的堅果與可可調性，香氣濃郁不酸澀，在當地便利商店或大型超市都能輕鬆入手，CP 值非常高。'
+              },
+              {
+                name: 'Trung Nguyên Legend 中原傳奇咖啡',
+                desc: '用優質羅布斯塔與阿拉比卡豆調配，咖啡因濃度與醇厚度都很有存在感，特別適合喜歡重烘焙、習慣早上來一杯濃黑咖啡的朋友。'
+              }
+            ]
+          },
+          {
+            no: '05',
+            category: '巧克力',
+            badgeColor: 'bg-dragonfruit/30',
+            icon: 'bag',
+            items: [
+              {
+                name: 'MAROU 巧克力',
+                warning: '❄️ 熔點很低，要保冰',
+                desc: '橫掃多項世界巧克力大獎的「MAROU」，是越南最具代表性的精品伴手禮，每一款包裝顏色都代表越南不同省份的單一產區可可豆，帶有天然果酸與豐富木質香氣，送給重要客戶或懂吃黑巧克力的朋友絕對超有面子。'
+              },
+              {
+                name: 'Alluvia 巧克力',
+                warning: '❄️ 熔點很低，要保冰',
+                desc: '主打手工製作與多元水果堅果風味。如果你是第一次買，我強烈推薦他們的「牛奶巧克力口味」，可可香與奶香融合得剛剛好，完全不會死甜；另外像是百香果、芒果乾與肉桂口味也非常有記憶點。'
+              }
+            ]
+          },
+          {
+            no: '06',
+            category: '零嘴 / 餅乾',
+            badgeColor: 'bg-coconut/35',
+            icon: 'banhmi',
+            items: [
+              {
+                name: 'Ohla 芒果乾',
+                desc: '包裝特別就像一顆芒果，主打使用新鮮成熟芒果低溫烘製，一打開包裝就能聞到撲鼻的天然芒果甜香。'
+              },
+              {
+                name: 'Bánh Dừa Nướng 烤椰子餅',
+                desc: '用新鮮椰絲、糯米粉與少許糖低溫烘烤而成，口感非常酥脆紮實，滿嘴都是純粹的天然椰奶焙烤香氣。'
+              },
+              {
+                name: '「Vinamit」水果乾',
+                desc: '採用真空低溫脫水技術保留水果原色與香氣，口感像餅乾一樣酥脆不黏牙，可以買台灣很少見的「波羅蜜乾」和「蓮霧乾」。'
+              }
+            ]
+          }
+        ]
+      };
+
       function copyTextToClipboard(text, successMsg = '📋 已複製地址！') {
         const tempInput = document.createElement('textarea');
         tempInput.value = text;
@@ -1122,6 +1240,156 @@
             <p class="text-xs sm:text-sm text-coffee/85">${SPA_DATA.summary}</p>
           </div>
           <div class="space-y-6">${categoriesHtml}</div>
+        `;
+      }
+
+      function renderSouvenirsSection() {
+        const container = document.getElementById('souvenirsContainer');
+        if (!container) return;
+
+        const shopsHtml = SOUVENIRS_DATA.shops
+          .map((shop) => {
+            const branchesHtml = shop.branches
+              ? `
+                <div class="mt-3 space-y-2">
+                  ${shop.branches
+                    .map((b) => {
+                      const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address)}`;
+                      return `
+                        <div class="p-2.5 rounded-xl bg-cream border border-coffee/15 space-y-2">
+                          <p class="text-xs sm:text-sm text-coffee/90 leading-relaxed">
+                            <span class="font-bold text-coffee">📍 ${b.label}：</span>${b.address}
+                          </p>
+                          <div class="flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              data-copy-text="${escapeHtml(shop.name + ' (' + b.label + ') - ' + b.address)}"
+                              class="copy-spot-btn btn-bounce inline-flex items-center gap-1 px-3 py-1 rounded-full bg-mango/50 border border-coffee/20 text-xs font-bold text-coffee hover:bg-mango/70 transition-colors"
+                            >
+                              📋 複製地址
+                            </button>
+                            <a
+                              href="${mapUrl}"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="btn-bounce inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-coffee/20 text-xs font-bold text-coffee hover:bg-creamDark transition-colors"
+                            >
+                              🗺️ 開啟地圖
+                            </a>
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              `
+              : '';
+
+            const singleMapHtml =
+              !shop.branches && shop.mapQuery
+                ? `
+                  <div class="mt-2.5">
+                    <a
+                      href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shop.mapQuery)}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn-bounce inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-coffee/20 text-xs font-bold text-coffee hover:bg-cream transition-colors"
+                    >
+                      🗺️ 開啟地圖
+                    </a>
+                  </div>
+                `
+                : '';
+
+            const picksHtml = shop.picks
+              .map(
+                (p) => `
+                  <div class="flex flex-wrap items-baseline gap-1.5 text-xs sm:text-sm text-coffee/90 leading-relaxed">
+                    <span class="px-2 py-0.5 rounded-full bg-white border border-coffee/20 text-[11px] font-bold text-coffee shrink-0">${p.badge}</span>
+                    <span>${p.text}</span>
+                  </div>
+                `
+              )
+              .join('');
+
+            return `
+              <article class="illust-card p-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="px-2.5 py-0.5 rounded-full bg-cream border border-coffee/20 font-display font-bold text-xs text-coffee">${shop.no}</span>
+                      <span class="px-2.5 py-0.5 rounded-full ${shop.tagColor} border border-coffee/15 text-xs font-bold text-coffee">${shop.tag}</span>
+                    </div>
+                    <h3 class="font-display font-black text-base sm:text-lg text-coffee leading-snug">${shop.name}</h3>
+                  </div>
+                  <div class="w-10 h-10 rounded-2xl bg-cream border border-coffee/15 flex items-center justify-center shrink-0">
+                    ${getSpotSvg(shop.icon)}
+                  </div>
+                </div>
+
+                ${
+                  shop.hours
+                    ? `<p class="mt-2 text-xs sm:text-sm text-coffee/75">🕒 <strong>營業時間：</strong>${shop.hours}</p>`
+                    : ''
+                }
+
+                ${branchesHtml}
+                ${singleMapHtml}
+
+                <div class="mt-3 p-3 rounded-xl bg-[#FFFDF8] border border-coffee/15 space-y-2">
+                  ${picksHtml}
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+
+        const groupsHtml = SOUVENIRS_DATA.productGroups
+          .map((group) => {
+            const subItemsHtml = group.items
+              .map(
+                (item) => `
+                  <div class="p-3 rounded-xl bg-cream/70 border border-coffee/15 space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5">
+                      <h4 class="font-display font-black text-sm sm:text-base text-coffee">${item.name}</h4>
+                      ${
+                        item.warning
+                          ? `<span class="px-2.5 py-0.5 rounded-full bg-ocean/25 border border-coffee/20 text-[11px] font-bold text-coffee">${item.warning}</span>`
+                          : ''
+                      }
+                    </div>
+                    <p class="text-xs sm:text-sm text-coffee/85 leading-relaxed">${item.desc}</p>
+                  </div>
+                `
+              )
+              .join('');
+
+            return `
+              <article class="illust-card p-4">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-cream border border-coffee/20 font-display font-bold text-xs text-coffee">${group.no}</span>
+                    <span class="px-2.5 py-0.5 rounded-full ${group.badgeColor} border border-coffee/15 text-xs font-bold text-coffee">伴手禮分類</span>
+                    <h3 class="font-display font-black text-base sm:text-lg text-coffee">${group.category}</h3>
+                  </div>
+                  <div class="w-9 h-9 rounded-2xl bg-cream border border-coffee/15 flex items-center justify-center shrink-0">
+                    ${getSpotSvg(group.icon)}
+                  </div>
+                </div>
+                <div class="space-y-2.5">${subItemsHtml}</div>
+              </article>
+            `;
+          })
+          .join('');
+
+        container.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-mango/20 border border-coffee/15 mb-4">
+            <p class="text-xs sm:text-sm text-coffee/85">${SOUVENIRS_DATA.summary}</p>
+          </div>
+          <div class="space-y-4">
+            ${shopsHtml}
+            ${groupsHtml}
+          </div>
         `;
       }
 
@@ -1737,6 +2005,7 @@
         setInterval(updateCountdown, 1000);
         renderDayItinerary(1, false);
         renderSpaSection();
+        renderSouvenirsSection();
         syncHotelUI();
         renderChecklists();
       }
